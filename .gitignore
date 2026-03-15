@@ -63,5 +63,8 @@ dmypy.json
 # mypy
 .mypy_cache
 
+# Ruff
+.ruff_cache/
+
 # main.py (empty)
 main.py
