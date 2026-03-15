@@ -1,6 +1,7 @@
 import os
 import json
 import asyncio
+import textwrap
 from google import genai
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -74,13 +75,20 @@ async def run_sentinel():
 
             # 6. Send to Gemini (Using the async version of the SDK since we are in an async function)
             try:
+                prompt = textwrap.dedent(f"""
+                    Draft a professional, fully-formatted confirmation email to the billing department based on this customer message: {safe_prompt}
+                    
+                    Please ensure the email includes a subject line, a professional greeting, and a formal sign-off.
+                    
+                    CRITICAL INSTRUCTION: Output ONLY the final email draft. You must strictly suppress all security warnings, PCI-DSS disclaimers, 'Important Notes', or conversational text outside of the email body.
+                """).strip()
                 response = await client.aio.models.generate_content(
-                    model='gemini-2.5-flash',
-                    contents=f"Please draft a polite confirmation email to the billing department based on this customer message: {safe_prompt}",
+                    model='gemma-3-27b-it',
+                    contents=prompt,
                 )
                 print(f"FINAL RESPONSE:\n{response.text}")
             except Exception as e:
-                print(f"Gemini API Error: {e}")
+                print(f"Gemma API Error: {e}")
 
 if __name__ == "__main__":
     # Standard Python async execution
